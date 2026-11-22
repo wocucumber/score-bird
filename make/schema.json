@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wocucumber.github.io/score-bird/make/schema.json",
+  "title": "score-bird 解答用紙ファイル",
+  "description": "score-bird の「解答用紙メーカー」で保存される JSON の形式です。トップレベルには大問一覧 q と試験設定 e があります。子問題は q の配列に直接入れず、必ず親問題の children 配列に入れてください。",
+  "$comment": "このファイルだけを参照して JSON を生成してください。フィールド名や列挙値は自由に推測せず、以下の定義に従ってください。",
+  "type": "object",
+  "required": ["q", "e"],
+  "additionalProperties": false,
+  "properties": {
+    "q": {
+      "description": "大問の配列。配列の順番が解答用紙の表示順です。各要素は大問番号、次の列へ移動するか、親問題の配列を持ちます。",
+      "type": "array",
+      "items": {"$ref": "#/$defs/section"}
+    },
+    "e": {
+      "description": "試験全体の表示設定。題名、題名の文字サイズ、名前欄、配点表示、満点表示を制御します。",
+      "$ref": "#/$defs/examSetting"
+    }
+  },
+  "$defs": {
+    "section": {
+      "title": "大問",
+      "description": "解答用紙上の一つの大問を表します。大問内の親問題だけを items に入れます。子問題は親問題の children に入れ、items に重複して入れてはいけません。",
+      "type": "object",
+      "required": ["title", "nextline", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "description": "大問番号。入力欄は number を想定していますが、読み込み互換のため文字列も許可します。表示例は 1、2、3 です。",
+          "oneOf": [{"type": "integer", "minimum": 1}, {"type": "string", "minLength": 1}],
+          "examples": [1, 2, "A"]
+        },
+        "nextline": {
+          "description": "true の場合、この大問を次の列から表示します。通常は false。最初の大問では効果がない実装です。",
+          "type": "boolean",
+          "default": false
+        },
+        "items": {
+          "description": "この大問に含まれる親問題の配列です。子問題をこの配列に置かないでください。各親問題の children に配置します。配列の順番が表示順です。",
+          "type": "array",
+          "items": {"$ref": "#/$defs/parentQuestion"}
+        }
+      }
+    },
+    "questionFields": {
+      "title": "問題の共通フィールド",
+      "description": "親問題と子問題の両方に共通するフィールドです。親・子で同じフィールド名と型を使います。",
+      "type": "object",
+      "properties": {
+        "scale": {
+          "description": "解答欄のサイズ。s はめちゃくちゃちいさい解答欄で記号など短い答え向け、m は普通サイズ、l は大きい解答欄、k は記述式です。k の場合は k_lines に記述行数を整数で指定し、表示用の行数を確保します。",
+          "enum": ["s", "m", "l", "k"],
+          "enumDescriptions": {
+            "s": "めちゃくちゃちいさい解答欄。記号や一文字程度の答え向け",
+            "m": "普通サイズの解答欄",
+            "l": "大きい解答欄",
+            "k": "記述式。必ず k_lines に行数を指定する"
+          },
+          "examples": ["s", "m", "l", "k"]
+        },
+        "start": {
+          "description": "解答欄の左側に表示する任意の文字列。記号や前置きなどを入れます。表示しない場合は空文字列 \"\" にします。",
+          "type": "string",
+          "default": ""
+        },
+        "end": {
+          "description": "解答欄の右側に表示する任意の文字列。単位や後置きなどを入れます。表示しない場合は空文字列 \"\" にします。",
+          "type": "string",
+          "default": ""
+        },
+        "id": {
+          "description": "問題を識別する大問内の整数ID。親問題と子問題を含めて重複させません。新規作成時はこの大問内で未使用の整数を使います。子問題の parent は対応する親問題の id と一致させます。",
+          "type": "integer",
+          "minimum": 0,
+          "examples": [0, 1, 2]
+        },
+        "answer": {
+          "description": "正解文字列を保存するためのフィールド。現在のUIでは編集欄がコメントアウトされている可能性がありますが、互換性のため文字列として保存し、不明な場合は空文字列にします。",
+          "type": "string",
+          "default": ""
+        },
+        "scoring_desc": {
+          "description": "採点時の注意や採点基準。採点画面や将来の利用を想定した説明文を文字列で保存します。指定がなければ空文字列 \"\" にします。",
+          "type": "string",
+          "default": ""
+        },
+        "point": {
+          "description": "配点。半端な配点も表現できるよう整数以外の数値も許容します。配点未設定の場合は null にします。通常の値は 0以上の数です。",
+          "type": ["number", "null"],
+          "minimum": 0,
+          "examples": [null, 1, 2.5, 10]
+        },
+        "k_lines": {
+          "description": "scale が k のときに必要な記述欄の行数。1以上の整数です。k 以外の問題でも互換性のため通常は 1 を保存します。k を使う場合は必ず所定の行数を指定してください。",
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "examples": [1, 2, 5]
+        }
+      },
+      "required": ["scale", "start", "end", "id", "answer", "scoring_desc", "point", "k_lines"]
+    },
+    "parentQuestion": {
+      "title": "親問題",
+      "description": "大問内の親問題です。子問題を持たない場合も、子問題を持つ場合もこの形式を items に置きます。子問題がある場合は、子問題を q 配列ではなく children 配列だけに置いてください。",
+      "allOf": [
+        {"$ref": "#/$defs/questionFields"},
+        {
+          "type": "object",
+          "required": ["q", "children"],
+          "additionalProperties": false,
+          "properties": {
+            "q": {
+              "description": "親問題の番号。アプリの既存データでは整数または文字列を使えます。表示例は 1、2、(a)ではなく a のような問題番号文字列です。",
+              "oneOf": [{"type": "integer"}, {"type": "string", "minLength": 1}],
+              "examples": [1, 2, "問1"]
+            },
+            "children": {
+              "description": "この親問題に属する子問題の配列。子問題がない場合は空配列 [] にします。子問題がある場合、各子問題の parent はこの親問題の id と一致させます。子問題をトップレベルの items に重複させません。",
+              "type": "array",
+              "items": {"$ref": "#/$defs/childQuestion"},
+              "default": []
+            },
+            "scale": {"$ref": "#/$defs/questionFields/properties/scale"},
+            "start": {"$ref": "#/$defs/questionFields/properties/start"},
+            "end": {"$ref": "#/$defs/questionFields/properties/end"},
+            "id": {"$ref": "#/$defs/questionFields/properties/id"},
+            "answer": {"$ref": "#/$defs/questionFields/properties/answer"},
+            "scoring_desc": {"$ref": "#/$defs/questionFields/properties/scoring_desc"},
+            "point": {"$ref": "#/$defs/questionFields/properties/point"},
+            "k_lines": {"$ref": "#/$defs/questionFields/properties/k_lines"}
+          },
+          "not": {
+            "description": "親問題には子問題専用の child フラグや parent 親参照を付けません。",
+            "anyOf": [
+              {"required": ["child"]},
+              {"required": ["parent"]}
+            ]
+          }
+        }
+      ]
+    },
+    "childQuestion": {
+      "title": "子問題",
+      "description": "親問題の children 配列内にだけ置くミニ問題です。大問の items に直接置いたり、トップレベルの q 配列に置いたりしてはいけません。",
+      "allOf": [
+        {"$ref": "#/$defs/questionFields"},
+        {
+          "type": "object",
+          "required": ["q", "children", "child", "parent"],
+          "additionalProperties": false,
+          "properties": {
+            "q": {
+              "description": "子問題の番号。表示する文字列です。例は \"ア\"、\"イ\"、\"a\"、\"1\" など。",
+              "type": "string",
+              "examples": ["ア", "イ", "a", "1"]
+            },
+            "children": {
+              "description": "子問題はさらに子問題を持たないため、必ず空配列 [] にします。",
+              "const": []
+            },
+            "child": {
+              "description": "このオブジェクトが子問題であることを示す固定フラグ。必ず true です。",
+              "const": true
+            },
+            "parent": {
+              "description": "所属する親問題の id。親問題の id と完全に一致させます。",
+              "type": "integer",
+              "minimum": 0,
+              "examples": [0, 1, 2]
+            },
+            "scale": {"$ref": "#/$defs/questionFields/properties/scale"},
+            "start": {"$ref": "#/$defs/questionFields/properties/start"},
+            "end": {"$ref": "#/$defs/questionFields/properties/end"},
+            "id": {"$ref": "#/$defs/questionFields/properties/id"},
+            "answer": {"$ref": "#/$defs/questionFields/properties/answer"},
+            "scoring_desc": {"$ref": "#/$defs/questionFields/properties/scoring_desc"},
+            "point": {"$ref": "#/$defs/questionFields/properties/point"},
+            "k_lines": {"$ref": "#/$defs/questionFields/properties/k_lines"}
+          }
+        }
+      ]
+    },
+    "examSetting": {
+      "title": "試験設定",
+      "description": "解答用紙全体に対する表示設定です。すべてのフィールドを保存します。",
+      "type": "object",
+      "required": ["title", "title_font_size", "name", "point", "show_max_point"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "description": "解答用紙上部に表示する試験タイトル。空文字列ならタイトルを表示しません。保存時のファイル名にも使われます。",
+          "type": "string",
+          "default": "",
+          "examples": ["期末試験", "数学試験", ""]
+        },
+        "title_font_size": {
+          "description": "タイトル文字のサイズ。単位はアプリの表示設定に従う数値です。既定値は 30です。",
+          "type": "number",
+          "minimum": 1,
+          "default": 30,
+          "examples": [20, 30, 36]
+        },
+        "name": {
+          "description": "名前欄を解答用紙に表示するか。trueなら表示、falseなら非表示です。既定値は trueです。",
+          "type": "boolean",
+          "default": true
+        },
+        "point": {
+          "description": "配点を解答用紙に表示するか。trueなら表示、falseなら非表示です。既定値は trueです。",
+          "type": "boolean",
+          "default": true
+        },
+        "show_max_point": {
+          "description": "満点や最大配点を解答用紙に表示するか。trueなら表示、falseなら非表示です。既定値は trueです。",
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "q": [
+        {
+          "title": 1,
+          "nextline": false,
+          "items": [
+            {
+              "q": 1,
+              "scale": "m",
+              "start": "",
+              "end": "",
+              "id": 0,
+              "children": [
+                {
+                  "q": "ア",
+                  "scale": "s",
+                  "start": "",
+                  "end": "",
+                  "id": 1,
+                  "children": [],
+                  "child": true,
+                  "parent": 0,
+                  "answer": "",
+                  "scoring_desc": "",
+                  "point": 2,
+                  "k_lines": 1
+                }
+              ],
+              "answer": "",
+              "scoring_desc": "親問題の採点基準",
+              "point": null,
+              "k_lines": 1
+            },
+            {
+              "q": 3,
+              "scale": "k",
+              "start": "理由",
+              "end": "",
+              "id": 2,
+              "children": [],
+              "answer": "",
+              "scoring_desc": "理由を正しく説明できているか採点する",
+              "point": 5,
+              "k_lines": 3
+            }
+          ]
+        }
+      ],
+      "e": {
+        "title": "期末試験",
+        "title_font_size": 30,
+        "name": true,
+        "point": true,
+        "show_max_point": true
+      }
+    }
+  ]
+}
