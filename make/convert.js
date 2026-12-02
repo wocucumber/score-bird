@@ -188,7 +188,7 @@ function convert(sections, option) {
           if (isKijutsu(child.param)) {
             const num = Number(child.param.replace(KIJUTSU, ""));
             // 解答枠
-            rect(r, [baseX + SIZES.small, baseY + y], [getWidthFromParam(child.param), SIZES.height * num], undefined, undefined, child.q, child.end, FONTSIZES.inside, num).registerCell("["+sec.title+"]("+q.q+")"+child.q, moves, child.point);
+            rect(r, [baseX + SIZES.small, baseY + y], [getWidthFromParam(child.param), SIZES.height * num], undefined, undefined, child.q+" "+child.start, child.end, FONTSIZES.inside, num).registerCell("["+sec.title+"]("+q.q+")"+child.q, moves, child.point);
             for (let i = 0; i < num - 1; i ++) {
               // 点線
               r.line([baseX + SIZES.small, baseY + y + (i + 1) * SIZES.height, baseX + SIZES.small + getWidthFromParam(child.param), baseY + y + (i + 1) * SIZES.height]).fill(FILL_COLOR).stroke({
@@ -198,7 +198,7 @@ function convert(sections, option) {
             }
             y += SIZES.height * num;
           } else {
-            rect(r, [baseX + SIZES.small, baseY + y], [getWidthFromParam(child.param), SIZES.height], undefined, undefined, child.q, child.end, FONTSIZES.inside).registerCell("["+sec.title+"]("+q.q+")"+child.q, moves, child.point);
+            rect(r, [baseX + SIZES.small, baseY + y], [getWidthFromParam(child.param), SIZES.height], undefined, undefined, child.q+" "+child.start, child.end, FONTSIZES.inside).registerCell("["+sec.title+"]("+q.q+")"+child.q, moves, child.point);
             y += SIZES.height;
           }
         }
@@ -207,7 +207,7 @@ function convert(sections, option) {
         if (isKijutsu(q.param)) {
           const num = Number(q.param.replace(KIJUTSU, ""));
           // 解答枠
-          rect(r, [baseX, baseY + y], [getWidthFromParam(q.param), SIZES.height * num], undefined, undefined, getSmallExpression(q.q), q.end, FONTSIZES.small, num).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
+          rect(r, [baseX, baseY + y], [getWidthFromParam(q.param), SIZES.height * num], undefined, undefined, getSmallExpression(q.q)+" "+q.start, q.end, FONTSIZES.small, num).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
           for (let i = 0; i < num - 1; i ++) {
             // 点線
             r.line([baseX, baseY + y + (i + 1) * SIZES.height, baseX + getWidthFromParam(q.param), baseY + y + (i + 1) * SIZES.height]).fill(FILL_COLOR).stroke({
@@ -218,7 +218,7 @@ function convert(sections, option) {
           y += SIZES.height * num;
         } else {
           // 解答欄
-          rect(r, [baseX, baseY + y], [getWidthFromParam(q.param), SIZES.height], undefined, undefined, getSmallExpression(q.q), q.end, FONTSIZES.small).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
+          rect(r, [baseX, baseY + y], [getWidthFromParam(q.param), SIZES.height], undefined, undefined, getSmallExpression(q.q)+" "+q.start, q.end, FONTSIZES.small).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
           y += SIZES.height;
         }
       }
