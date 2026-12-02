@@ -11,9 +11,9 @@ const SIZES = Object.freeze({
   border: 2
 });
 const WIDTHES = Object.freeze({
-  small: SIZES.height * 1.5,
-  medium: SIZES.height * 4,
-  large: SIZES.height * 6
+  small: SIZES.height * 2,
+  medium: SIZES.height * 4.5,
+  large: SIZES.height * 6.5
 });
 const FONTSIZES = Object.freeze({
   section: 20,
