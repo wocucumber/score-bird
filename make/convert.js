@@ -3,6 +3,7 @@ const FILL_COLOR = "#fff";
 const TEXT_COLOR = "#000";
 const KIJUTSU = "k";
 const TONARIHE = Symbol();
+const SMALL_EXPRESSION_REPLACE_STRING = "###";
 const SIZES = Object.freeze({
   section: 50,
   small: 45,
@@ -134,6 +135,10 @@ function isKijutsu(param) {
   return param?.startsWith(KIJUTSU);
 }
 function convert(sections, option) {
+  function getSmallExpression(num) {
+    return (option.small_expression ?? "("+SMALL_EXPRESSION_REPLACE_STRING+")").replace(SMALL_EXPRESSION_REPLACE_STRING, num.toString())
+  }
+
   const TITLE_HEIGHT = option.title?.length > 0 ? Math.floor(Math.max(option.title_font_size * 1.3, TITLES.min_height)) : 0;
 
   /**@type {import("@svgdotjs/svg.js").Svg} */
@@ -197,12 +202,12 @@ function convert(sections, option) {
             y += SIZES.height;
           }
         }
-        rect(r, [baseX, baseY + beforeY], [SIZES.small, y - beforeY], "("+q.q+")", FONTSIZES.small);
+        rect(r, [baseX, baseY + beforeY], [SIZES.small, y - beforeY], getSmallExpression(q.q), FONTSIZES.small);
       } else {
         if (isKijutsu(q.param)) {
           const num = Number(q.param.replace(KIJUTSU, ""));
           // 解答枠
-          rect(r, [baseX, baseY + y], [getWidthFromParam(q.param), SIZES.height * num], undefined, undefined, "("+q.q+")", q.end, FONTSIZES.small, num).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
+          rect(r, [baseX, baseY + y], [getWidthFromParam(q.param), SIZES.height * num], undefined, undefined, getSmallExpression(q.q), q.end, FONTSIZES.small, num).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
           for (let i = 0; i < num - 1; i ++) {
             // 点線
             r.line([baseX, baseY + y + (i + 1) * SIZES.height, baseX + getWidthFromParam(q.param), baseY + y + (i + 1) * SIZES.height]).fill(FILL_COLOR).stroke({
@@ -213,7 +218,7 @@ function convert(sections, option) {
           y += SIZES.height * num;
         } else {
           // 解答欄
-          rect(r, [baseX, baseY + y], [getWidthFromParam(q.param), SIZES.height], undefined, undefined, "("+q.q+")", q.end, FONTSIZES.small).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
+          rect(r, [baseX, baseY + y], [getWidthFromParam(q.param), SIZES.height], undefined, undefined, getSmallExpression(q.q), q.end, FONTSIZES.small).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
           y += SIZES.height;
         }
       }

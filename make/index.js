@@ -4,6 +4,7 @@ const DEFAULT_EXAM_SETTING = {
   name: true,
   point: true,
   show_max_point: true,
+  small_expression: "(###)"
 };
 
 const SCALE2JP = {

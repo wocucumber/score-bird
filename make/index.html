@@ -172,6 +172,11 @@
           <div class="edi-area" v-if="e.point">
             <label><input class="uk-checkbox" type="checkbox" v-model="e.show_max_point">点数欄に最大得点</label>
           </div>
+          <div class="edi-area">
+            <div class="edi-label">小問番号の表現方法</div>
+            <div>最初の###を数字と置き換えます。例: (###) → (1) / (15) | No.###-### → No.1-### / No.15-###</div>
+            <input class="edi-input uk-input" v-model="e.small_expression" />
+          </div>
 
 
         </div>
