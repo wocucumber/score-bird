@@ -4,8 +4,8 @@ const TEXT_COLOR = "#000";
 const KIJUTSU = "k";
 const TONARIHE = Symbol();
 const SIZES = Object.freeze({
-  section: 40,
-  small: 35,
+  section: 50,
+  small: 45,
   inside: 20,
   height: 40,
   border: 2
@@ -52,7 +52,7 @@ const STROKE_DATA = {
   width: SIZES.border
 };
 const STROKE_DASHARRAY = "3";
-const MAX_WIDTH = SIZES.section + SIZES.small + SIZES.inside + WIDTHES.large + SIZES.border + SIZES.inside;
+const MAX_WIDTH = SIZES.section + SIZES.small + WIDTHES.large + SIZES.border + SIZES.inside * 2;
 
 let cells = {
   answers: []
@@ -67,7 +67,7 @@ let secMaxX = 0;
  * @param {number?} fontSize 
  * @returns 
  */
-function rect(svg, location, size, text, fontSize, start, end) {
+function rect(svg, location, size, text, fontSize, start, end, startFontSize, kijutsuLines) {
   secMaxX = Math.max(location[0]+size[0], secMaxX);
 
   svg.rect(...size).stroke(STROKE_DATA).fill(FILL_COLOR).move(...location);
@@ -85,13 +85,17 @@ function rect(svg, location, size, text, fontSize, start, end) {
 
   if (start) {
     const t = svg.text(start).fill(TEXT_COLOR).font({
-      size: FONTSIZES.start_end,
+      size: startFontSize ?? FONTSIZES.start_end,
       family: "Noto Sans JP, sans-serif",
     });
     const box = t.bbox();
     // const w = box.w;
     const h = box.h;
-    t.move(location[0] + (FONTSIZES.start_end / 2), location[1] + (size[1]/2) - (h/2));
+
+    if (kijutsuLines != undefined)
+      t.move(location[0] + (FONTSIZES.start_end / 2), location[1] + (size[1]/kijutsuLines/2) - (h/2));
+    else  
+      t.move(location[0] + (FONTSIZES.start_end / 2), location[1] + (size[1]/2) - (h/2));
   }
   if (end) {
     const t = svg.text(end).fill(TEXT_COLOR).font({
@@ -101,7 +105,11 @@ function rect(svg, location, size, text, fontSize, start, end) {
     const box = t.bbox();
     const w = box.w;
     const h = box.h;
-    t.move(location[0] + size[0] - w - (FONTSIZES.start_end / 2), location[1] + (size[1]/2) - (h/2));
+
+    if (kijutsuLines != undefined)
+      t.move(location[0] + size[0] - w - (FONTSIZES.start_end / 2), location[1] + size[1] - (size[1]/kijutsuLines/2) - (h/2));
+    else
+      t.move(location[0] + size[0] - w - (FONTSIZES.start_end / 2), location[1] + (size[1]/2) - (h/2));
   }
 
   return {
@@ -174,21 +182,18 @@ function convert(sections, option) {
         for (const child of q.children) {
           if (isKijutsu(child.param)) {
             const num = Number(child.param.replace(KIJUTSU, ""));
-            // ①みたいな
-            rect(r, [baseX + SIZES.small, baseY + y], [SIZES.inside, SIZES.height * num], child.q, FONTSIZES.inside);
             // 解答枠
-            rect(r, [baseX + SIZES.small + SIZES.inside, baseY + y], [getWidthFromParam(child.param), SIZES.height * num], undefined, undefined, child.start, child.end).registerCell("["+sec.title+"]("+q.q+")"+child.q, moves, child.point);
+            rect(r, [baseX + SIZES.small, baseY + y], [getWidthFromParam(child.param), SIZES.height * num], undefined, undefined, child.q, child.end, FONTSIZES.inside, num).registerCell("["+sec.title+"]("+q.q+")"+child.q, moves, child.point);
             for (let i = 0; i < num - 1; i ++) {
               // 点線
-              r.line([baseX + SIZES.small + SIZES.inside, baseY + y + (i + 1) * SIZES.height, baseX + SIZES.small + SIZES.inside + getWidthFromParam(child.param), baseY + y + (i + 1) * SIZES.height]).fill(FILL_COLOR).stroke({
+              r.line([baseX + SIZES.small, baseY + y + (i + 1) * SIZES.height, baseX + SIZES.small + getWidthFromParam(child.param), baseY + y + (i + 1) * SIZES.height]).fill(FILL_COLOR).stroke({
                 ...STROKE_DATA,
                 dasharray: STROKE_DASHARRAY
               });
             }
             y += SIZES.height * num;
           } else {
-            rect(r, [baseX + SIZES.small, baseY + y], [SIZES.inside, SIZES.height], child.q, FONTSIZES.inside);
-            rect(r, [baseX + SIZES.small + SIZES.inside, baseY + y], [getWidthFromParam(child.param), SIZES.height], undefined, undefined, child.start, child.end).registerCell("["+sec.title+"]("+q.q+")"+child.q, moves, child.point);
+            rect(r, [baseX + SIZES.small, baseY + y], [getWidthFromParam(child.param), SIZES.height], undefined, undefined, child.q, child.end, FONTSIZES.inside).registerCell("["+sec.title+"]("+q.q+")"+child.q, moves, child.point);
             y += SIZES.height;
           }
         }
@@ -196,21 +201,19 @@ function convert(sections, option) {
       } else {
         if (isKijutsu(q.param)) {
           const num = Number(q.param.replace(KIJUTSU, ""));
-          // (1)みたいな
-          rect(r, [baseX, baseY + y], [SIZES.small, SIZES.height * num], "("+q.q+")", FONTSIZES.small);
           // 解答枠
-          rect(r, [baseX + SIZES.small, baseY + y], [getWidthFromParam(q.param), SIZES.height * num], undefined, undefined, q.start, q.end).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
+          rect(r, [baseX, baseY + y], [getWidthFromParam(q.param), SIZES.height * num], undefined, undefined, "("+q.q+")", q.end, FONTSIZES.small, num).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
           for (let i = 0; i < num - 1; i ++) {
             // 点線
-            r.line([baseX + SIZES.small, baseY + y + (i + 1) * SIZES.height, baseX + SIZES.small + getWidthFromParam(q.param), baseY + y + (i + 1) * SIZES.height]).fill(FILL_COLOR).stroke({
+            r.line([baseX, baseY + y + (i + 1) * SIZES.height, baseX + getWidthFromParam(q.param), baseY + y + (i + 1) * SIZES.height]).fill(FILL_COLOR).stroke({
               ...STROKE_DATA,
               dasharray: STROKE_DASHARRAY
             });
           }
           y += SIZES.height * num;
         } else {
-          rect(r, [baseX, baseY + y], [SIZES.small, SIZES.height], "("+q.q+")", FONTSIZES.small);
-          rect(r, [baseX + SIZES.small, baseY + y], [getWidthFromParam(q.param), SIZES.height], undefined, undefined, q.start, q.end).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
+          // 解答欄
+          rect(r, [baseX, baseY + y], [getWidthFromParam(q.param), SIZES.height], undefined, undefined, "("+q.q+")", q.end, FONTSIZES.small).registerCell("["+sec.title+"]("+q.q+")", moves, q.point);
           y += SIZES.height;
         }
       }
