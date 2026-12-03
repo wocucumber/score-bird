@@ -57,7 +57,9 @@ const app = Vue.createApp({
         answer: "",
         scoring_desc: "",
         point: null,
-        k_lines: 1
+        k_lines: 1,
+        dashed_line: false,
+        no_line: false
       }
     },
     addSmall(sec) {

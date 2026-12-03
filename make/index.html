@@ -63,6 +63,7 @@
                     <div v-if="que.children.length == 0">{{scale2jp(que)}}</div>
                     <div v-if="que.children.length == 0 && que.point > 0">{{que.point}}点</div>
                     <div v-if="que.children.length == 0 && (que.start || que.end)">{{que.start}}　〜　{{que.end}}</div>
+                    <div v-if="que.children.length == 0 && que.no_line == true">区切り線ナシ</div>
                   </div>
                   <div class="uk-button uk-button-primary" @click="() => addChild(sec, que)">ミニ追加</div>
                   <div class="uk-button uk-button-danger" @click="() => deleteSmall(i, que.id)">削除</div>
@@ -124,6 +125,9 @@
               <div class="edi-label">記述行数</div>
               <input class="edi-input uk-input" v-model="s.k_lines" type="number" />
             </div>
+            <div class="edi-area" v-if="s.children.length == 0 && s.scale == 'k'">
+              <label><input class="uk-checkbox" type="checkbox" v-model="s.dashed_line">点線を表示する</label>
+            </div>
             <div class="edi-area" v-if="s.children.length == 0">
               <div class="edi-label">配点</div>
               <input class="edi-input uk-input" type="number" v-model="s.point" />
@@ -143,6 +147,9 @@
             <div class="edi-area" v-if="s.children.length == 0">
               <div class="edi-label">解答欄右の文字</div>
               <input class="edi-input uk-input" v-model="s.end" />
+            </div>
+            <div class="edi-area" v-if="s.children.length == 0">
+              <label><input class="uk-checkbox" type="checkbox" v-model="s.no_line">区切り線なし</label>
             </div>
           </div>
           <div v-else>
@@ -195,7 +202,7 @@
 
   </div>
 
-  <script src="convert.js"></script>
+  <script src="dist/convert.js"></script>
   <script src="index.js"></script>
 </body>
 </html>
