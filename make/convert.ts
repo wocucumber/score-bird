@@ -14,7 +14,7 @@ interface Question {
   answer: string,
   scoring_desc: string,
   point: null | number,
-  dashed_line: boolean,
+  ignore_dashed_line: boolean,
   no_line: boolean
 }
 interface ChildQuestion extends Question {
@@ -205,7 +205,7 @@ function renderOneRect(svg: import("@svgdotjs/svg.js").Svg, q: Question, x: numb
     texts: getTexts4Rect(q, rectName)
   }).registerCell(rectFullName, moves, q.point ?? 0);
 
-  if (num != undefined)
+  if (num != undefined && !q.ignore_dashed_line)
     for (let i = 0; i < num - 1; i ++) {
       // 点線
       svg.line([newX, y + (i + 1) * SIZES.height, newX + getWidthFromParam(q.param), y + (i + 1) * SIZES.height]).fill(FILL_COLOR).stroke({

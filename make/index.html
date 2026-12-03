@@ -126,7 +126,7 @@
               <input class="edi-input uk-input" v-model="s.k_lines" type="number" />
             </div>
             <div class="edi-area" v-if="s.children.length == 0 && s.scale == 'k'">
-              <label><input class="uk-checkbox" type="checkbox" v-model="s.dashed_line">点線を表示する</label>
+              <label><input class="uk-checkbox" type="checkbox" v-model="s.ignore_dashed_line">点線を消す</label>
             </div>
             <div class="edi-area" v-if="s.children.length == 0">
               <div class="edi-label">配点</div>

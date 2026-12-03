@@ -58,7 +58,7 @@ const app = Vue.createApp({
         scoring_desc: "",
         point: null,
         k_lines: 1,
-        dashed_line: false,
+        ignore_dashed_line: false,
         no_line: false
       }
     },

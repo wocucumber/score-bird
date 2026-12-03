@@ -171,7 +171,7 @@ function renderOneRect(svg, q, x, y, moves, rectName, rectFullName, type) {
         kijutsuLines: num,
         texts: getTexts4Rect(q, rectName)
     }).registerCell(rectFullName, moves, (_a = q.point) !== null && _a !== void 0 ? _a : 0);
-    if (num != undefined)
+    if (num != undefined && !q.ignore_dashed_line)
         for (var i = 0; i < num - 1; i++) {
             // 点線
             svg.line([newX, y + (i + 1) * SIZES.height, newX + getWidthFromParam(q.param), y + (i + 1) * SIZES.height]).fill(FILL_COLOR).stroke(__assign(__assign({}, STROKE_DATA), { dasharray: STROKE_DASHARRAY }));
